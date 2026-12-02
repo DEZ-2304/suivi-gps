@@ -204,7 +204,7 @@
       </button>
       <section class="nav-panneau" id="pPosition" hidden aria-label="Panneau position">
         <div class="panneau-tete">
-          <b>📡 Position &amp; état</b>
+          <b> Position &amp; état</b>
           <button class="fermer" onclick="fermerPanneaux()" title="Fermer (Échap)">×</button>
         </div>
         <div id="barreEtat"><span id="etat" class="wait">Initialisation…</span></div>
@@ -213,7 +213,7 @@
           <span class="badge" id="badgeAge">durée de donnée : —</span>
           <span class="badge" id="badgeDist">0 m</span>
           <span class="badge" id="badgeMvt">état : —</span>
-          <span class="badge" id="badgeEcart">0 écartée</span>
+          <span class="badge" id="badgeEcart">0 écart</span>
         </div>
 
         <details>
@@ -236,7 +236,7 @@
       </button>
       <section class="nav-panneau" id="pHistorique" hidden aria-label="Panneau historique">
         <div class="panneau-tete">
-          <b>📜 Historique des positions</b>
+          <b> Historique des positions</b>
           <span style="display:flex;align-items:center;gap:8px">
             <span id="compteHisto" style="color:#3b444b;font-size:11.5px">0 position</span>
             <label id="laboFiltre" style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:#3b444b;cursor:pointer">
@@ -247,10 +247,10 @@
         </div>
         <ul id="liste"></ul>
         <button class="btn vert" id="boutonExcel" onclick="telechargerExcel()"
-                title="Télécharger l'historique dans un classeur Excel (.xlsx)">📊 Télécharger l'historique (Excel)</button>
-        <button class="btn" onclick="viderHistorique()">🗑️ Vider l'historique</button>
+                title="Télécharger l'historique dans un classeur Excel (.xlsx)"> Télécharger l'historique (Excel)</button>
+        <button class="btn" onclick="viderHistorique()">Vider l'historique</button>
         <button class="btn" id="btnReafficher" onclick="afficherHistoriqueEnregistre()" style="display:none"
-                title="Affiche tout l'historique encore présent dans Firebase">📚 Afficher l'historique enregistré</button>
+                title="Affiche tout l'historique encore présent dans Firebase">Afficher l'historique enregistré</button>
       </section>
     </div>
 
@@ -261,16 +261,16 @@
       </button>
       <section class="nav-panneau" id="pCarte" hidden aria-label="Panneau carte">
         <div class="panneau-tete">
-          <b>🗺️ Carte</b>
+          <b> Carte</b>
           <button class="fermer" onclick="fermerPanneaux()" title="Fermer (Échap)">×</button>
         </div>
-        <button class="btn" onclick="basculerFond()">🗺️ Google / OpenStreetMap</button>
+        <button class="btn" onclick="basculerFond()">Google / OpenStreetMap</button>
       </section>
     </div>
 
   </nav>
 
-  <button id="boutonRecentrer" onclick="recentrer()"><b>🎯 Recentrer</b></button>
+  <button id="boutonRecentrer" onclick="recentrer()"><b> Recentrer</b></button>
 </header>
 
 <!-- ================= CARTE ================= -->
