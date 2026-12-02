@@ -98,14 +98,6 @@
   .nav-panneau .ko   { color:#c0392b; }
   .nav-panneau .wait { color:#946200; }
 
-  #barreBadges { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .badge { background:#fff; border:1px solid rgba(0,0,0,.18); border-radius:999px;
-           padding:2px 9px; font-size:11.5px; color:#111; white-space:nowrap; }
-  /* v4.3 : état de mouvement (immobile = orange, en mouvement = vert) */
-  .badge.immobile { border-color:#946200; color:#8a5a00; background:#fdf4e3; }
-  .badge.bouge    { border-color:#0a7a3c; color:#0a7a3c; background:#e9f8ef; }
-  .badge.seuil    { border-color:#c0392b; color:#c0392b; background:#fdecea; }
-
   #enteteHisto { display:flex; justify-content:space-between; align-items:baseline;
                  margin:2px 0 6px; font-size:12.5px; color:#3b444b; }
   #liste { list-style:none; margin:0; padding:0; overflow:auto; flex:1 1 auto;
@@ -204,17 +196,10 @@
       </button>
       <section class="nav-panneau" id="pPosition" hidden aria-label="Panneau position">
         <div class="panneau-tete">
-          <b> Position &amp; état</b>
+          <b>Position &amp; état</b>
           <button class="fermer" onclick="fermerPanneaux()" title="Fermer (Échap)">×</button>
         </div>
         <div id="barreEtat"><span id="etat" class="wait">Initialisation…</span></div>
-        <div id="barreBadges">
-          <span class="badge" id="badgePoints">0 position</span>
-          <span class="badge" id="badgeAge">durée de donnée : —</span>
-          <span class="badge" id="badgeDist">0 m</span>
-          <span class="badge" id="badgeMvt">état : —</span>
-          <span class="badge" id="badgeEcart">0 écart</span>
-        </div>
 
         <details>
           <summary>Détails du position</summary>
@@ -236,7 +221,7 @@
       </button>
       <section class="nav-panneau" id="pHistorique" hidden aria-label="Panneau historique">
         <div class="panneau-tete">
-          <b> Historique des positions</b>
+          <b>Historique des positions</b>
           <span style="display:flex;align-items:center;gap:8px">
             <span id="compteHisto" style="color:#3b444b;font-size:11.5px">0 position</span>
             <label id="laboFiltre" style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:#3b444b;cursor:pointer">
@@ -247,7 +232,7 @@
         </div>
         <ul id="liste"></ul>
         <button class="btn vert" id="boutonExcel" onclick="telechargerExcel()"
-                title="Télécharger l'historique dans un classeur Excel (.xlsx)"> Télécharger l'historique (Excel)</button>
+                title="Télécharger l'historique dans un classeur Excel (.xlsx)">Télécharger l'historique (Excel)</button>
         <button class="btn" onclick="viderHistorique()">Vider l'historique</button>
         <button class="btn" id="btnReafficher" onclick="afficherHistoriqueEnregistre()" style="display:none"
                 title="Affiche tout l'historique encore présent dans Firebase">Afficher l'historique enregistré</button>
@@ -261,7 +246,7 @@
       </button>
       <section class="nav-panneau" id="pCarte" hidden aria-label="Panneau carte">
         <div class="panneau-tete">
-          <b> Carte</b>
+          <b>Carte</b>
           <button class="fermer" onclick="fermerPanneaux()" title="Fermer (Échap)">×</button>
         </div>
         <button class="btn" onclick="basculerFond()">Google / OpenStreetMap</button>
@@ -270,7 +255,7 @@
 
   </nav>
 
-  <button id="boutonRecentrer" onclick="recentrer()"><b> Recentrer</b></button>
+  <button id="boutonRecentrer" onclick="recentrer()"><b>Recentrer</b></button>
 </header>
 
 <!-- ================= CARTE ================= -->
@@ -569,10 +554,10 @@ function majInfoEfface(){
 
   /* --- Bouton : annuler un effacement, ou afficher l'historique enregistré --- */
   if (coupure){
-    btn.textContent = '↩️ Réafficher l\'historique reçu';
+    btn.textContent = 'Réafficher l\'historique reçu';
     btn.style.display = 'block';
   } else if (enregistreDispo){
-    btn.textContent = '📚 Afficher l\'historique enregistré (' + enregistreDispo + ')';
+    btn.textContent = 'Afficher l\'historique enregistré (' + enregistreDispo + ')';
     btn.style.display = 'block';
   } else {
     btn.style.display = 'none';
@@ -683,14 +668,7 @@ const elNb     = document.getElementById('nb');
 const elDist   = document.getElementById('dist');
 const elListe  = document.getElementById('liste');
 const elCompte = document.getElementById('compteHisto');
-const elBadges = {
-  points:   document.getElementById('badgePoints'),
-  age:      document.getElementById('badgeAge'),
-  dist:     document.getElementById('badgeDist'),
-  mvt:      document.getElementById('badgeMvt'),      // v4.3
-  ecart:    document.getElementById('badgeEcart'),    // v4.3
-  laboFiltre: document.getElementById('laboFiltre')
-};
+const elLaboFiltre = document.getElementById('laboFiltre');
 /* Indicateurs de la barre de navigation */
 const elNavDot    = document.getElementById('navDot');
 const elNavCompte = document.getElementById('navCompte');
@@ -1055,26 +1033,18 @@ function dernierPointSuivi(){
   return historique[historique.length - 1] || null;
 }
 
-/* ---------- v4.3 : état de mouvement (badge + barre d'état) ---------- */
+/* ---------- v4.3 : état de mouvement (barre d'état) ---------- */
 let etaitImmobile = null;
 function majMouvement(){
-  if (!elBadges.mvt) return;
   const m = analyserMouvement();
   if (!historique.length || m.rayon === null){
-    elBadges.mvt.textContent = 'état : —';
-    elBadges.mvt.className = 'badge';
     return;
   }
   if (m.immobile){
-    elBadges.mvt.textContent = '🟠 canne immobile depuis ' +
-      (m.duree >= 60 ? Math.round(m.duree / 60) + ' min' : Math.round(m.duree) + ' s');
-    elBadges.mvt.className = 'badge immobile';
     if (etaitImmobile === false || etaitImmobile === null){
-      setEtat('Canne immobile — bruit GPS ignoré (dispersion ' + Math.round(m.rayon) + ' m) ✔', 'wait', 6000);
+      setEtat('Canne immobile — bruit GPS ignoré (dispersion ' + Math.round(m.rayon) + ' m)', 'wait', 6000);
     }
   } else {
-    elBadges.mvt.textContent = '🟢 en mouvement';
-    elBadges.mvt.className = 'badge bouge';
     if (etaitImmobile === true) setEtat('Mouvement détecté — distance et trace relancées', 'ok', 6000);
   }
   etaitImmobile = m.immobile;
@@ -1116,18 +1086,8 @@ function majListe(){
 
   elCompte.textContent = nb + ' position' + (nb > 1 ? 's' : '') +
                          ' — distance : ' + texteDistance(distanceTotale);
-  elBadges.points.textContent = nbSuivis + ' suivie' + (nbSuivis > 1 ? 's' : '') +
-                                (nbEc ? ' / ' + nb + ' reçue' + (nb > 1 ? 's' : '') : '');
   if (elNavCompte) elNavCompte.textContent = nbSuivis;
-  if (elBadges.ecart){
-    elBadges.ecart.textContent = nbEc + ' écartée' + (nbEc > 1 ? 's' : '');
-    elBadges.ecart.className = 'badge' + (nbEc ? ' immobile' : '');
-    elBadges.ecart.title = nbEc
-      ? 'Points jugés aberrants (saut GPS impossible) : exclus de la distance et de la trace.\n' +
-        'Cochez « écartées » dans l\'en-tête de la liste pour les voir, ou cliquez sur 📍 Trace fidèle.'
-      : 'Aucun point aberrant détecté pour le moment.';
-  }
-  if (elBadges.laboFiltre) elBadges.laboFiltre.style.display = nbEc ? 'flex' : 'none';
+  if (elLaboFiltre) elLaboFiltre.style.display = nbEc ? 'flex' : 'none';
 
   elListe.innerHTML = '';
   if (!nb) return;
@@ -1148,7 +1108,7 @@ function majListe(){
                ' — cliquer pour centrer la carte' +
                (p.t ? '\n' + new Date(p.t).toLocaleString() : '') +
                '\nDistance cumulée : ' + texteDistance(p.cumul || 0) +
-               (p.ecarte ? '\n⚠️ POINT ÉCARTÉ (saut GPS impossible' +
+               (p.ecarte ? '\nPOINT ÉCARTÉ (saut GPS impossible' +
                            (p.dmax != null ? ' : écart > ' + p.dmax.toFixed(0) + ' m autorisés' : '') +
                            ') : non compté, non tracé.' : '');
     li.onclick = () => centrerSur(i);
@@ -1241,7 +1201,6 @@ function afficherBandeau(pos){
   elNb.textContent     = `Mises à jour reçues : ${nbMaj}`;
   elDist.textContent   = `Distance parcourue : ${texteDistance(distanceTotale)}`;
   elFormat.textContent = `Format reçu : ${pos.source || '—'}`;
-  elBadges.dist.textContent = texteDistance(distanceTotale);
 }
 
 function afficherPosition(pos, avecTrace){
@@ -1270,8 +1229,7 @@ function afficherPosition(pos, avecTrace){
                                              : new Date().toLocaleTimeString()}`;
   afficherBandeau(pos);
 
-  if (distanceTotale >= 0) elBadges.dist.textContent = texteDistance(distanceTotale);
-  setEtat('Position GPS reçue ✔', 'ok');
+  setEtat('Position GPS reçue', 'ok');
 
   try { localStorage.setItem(CLE_MEMOIRE,
         JSON.stringify({lat:pos.lat, lng:pos.lng, t:Date.now()})); } catch(e){}
@@ -1281,15 +1239,12 @@ function afficherPosition(pos, avecTrace){
 setInterval(() => {
   if (derniereMajMs === null){
     elAge.textContent = 'Durée de donnée : —';
-    elBadges.age.textContent = 'durée de donnée : —';
     return;
   }
   const s = Math.round((Date.now() - derniereMajMs) / 1000);
   elAge.textContent = `Durée de donnée : il y a ${s} s`;
-  elBadges.age.textContent = 'durée : il y a ' + s + ' s';
   const seuil = s > 120;
   elAge.className = seuil ? 'seuil' : '';
-  elBadges.age.className = 'badge' + (seuil ? ' seuil' : '');
   if (seuil && Date.now() > epingleJusqu)
     setEtat(`Plus de donnée depuis ${s} s (canne hors ligne ?)`, 'ko');
 }, 1000);
@@ -1585,7 +1540,7 @@ function viderHistorique(){
                'y compris APRÈS ACTUALISATION de la page.\n\n' +
                'Les données déjà enregistrées sur le serveur Firebase ne sont pas supprimées : ' +
                'elles ne seront simplement plus affichées. Le bouton ' +
-               '« ↩️ Réafficher l\'historique reçu » permet de revenir en arrière.\n\n' +
+               '« Réafficher l\'historique reçu » permet de revenir en arrière.\n\n' +
                'Pense à télécharger l\'Excel avant, si tu en as besoin.')) return;
 
   /* On note jusqu'où effacer : horodatage + clé Firebase du dernier point
@@ -1615,8 +1570,6 @@ function viderHistorique(){
   elNb.textContent     = 'Mises à jour reçues : 0';
   elDist.textContent   = 'Distance parcourue : 0 m';
   elFormat.textContent = 'Format reçu : —';
-  elBadges.dist.textContent = '0 m';
-  elBadges.age.textContent  = 'durée de donnée : —';
 
   majListe();
   majMouvement();
@@ -1884,8 +1837,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerPannea
 function basculerTrace(){
   if (!map || !trace) return;
   const b = document.getElementById('btnTrace');
-  if (map.hasLayer(trace)){ map.removeLayer(trace); if (b) b.textContent = '〰️ Trace : l\'afficher'; }
-  else { trace.addTo(map); if (b) b.textContent = '〰️ Trace : la masquer'; }
+  if (map.hasLayer(trace)){ map.removeLayer(trace); if (b) b.textContent = 'Trace : l\'afficher'; }
+  else { trace.addTo(map); if (b) b.textContent = 'Trace : la masquer'; }
 }
 
 /* v4.3 : trace filtrée (propre) <-> trace brute fidèle.
@@ -1894,7 +1847,7 @@ function basculerTrace(){
 function basculerFiltre(){
   filtreActif = !filtreActif;
   const b = document.getElementById('btnFiltre');
-  if (b) b.textContent = filtreActif ? '📍 Trace fidèle (brut)' : '✅ Revenir à la trace filtrée';
+  if (b) b.textContent = filtreActif ? 'Trace fidèle (brut)' : 'Revenir à la trace filtrée';
   calculerDistances();
   majListe();
   majTrace();
@@ -1920,5 +1873,6 @@ window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 setTimeout(() => { if (map) map.invalidateSize(); }, 300);   // sécurité après le premier rendu
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a4e2f7706822b3f2',t:'MTc5MjYxNDA2NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a4e2f7706822b3f2',t:'MTc5MjYxNDA2NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6389ca4ae33891e',t:'MTc5NjE5NjQ3NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6389ca4ae33891e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
